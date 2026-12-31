@@ -23,7 +23,8 @@ export type LimitedForm = keyof typeof PER_HOUR
  */
 const limiters = (() => {
   if (!url || !token) return null
-  const redis = new Redis({ url, token })
+  // No retries: a dead database shouldn't hold up someone's form.
+  const redis = new Redis({ url, token, retry: false })
   // Previews use the same database, so keep their counts apart from the live site's.
   const env = process.env.VERCEL_ENV ?? 'local'
   const make = (form: LimitedForm) =>
@@ -32,6 +33,7 @@ const limiters = (() => {
       limiter: Ratelimit.slidingWindow(PER_HOUR[form], '1 h'),
       prefix: `${env}-${form}-form`,
       analytics: false,
+      timeout: 2000,
     })
   return { contact: make('contact'), join: make('join') }
 })()
