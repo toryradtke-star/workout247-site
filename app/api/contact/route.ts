@@ -1,6 +1,8 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
+import { asEmail, asText, clientIp } from '@/lib/form-input'
 import { checkRateLimit } from '@/lib/rate-limit'
+import { noticeEmails } from '@/lib/stripe'
 import { sanityFetch } from '@/sanity/lib/fetch'
 import { CONTACT_RECIPIENT_QUERY } from '@/sanity/lib/queries'
 
@@ -9,28 +11,12 @@ type Payload = {
   contact?: unknown
   location?: unknown
   message?: unknown
+  /** 'cancel' marks a cancellation notice from /cancel. */
+  kind?: unknown
   website?: unknown
 }
 
 const LIMITS = { name: 100, contact: 200, location: 60, message: 5000 }
-
-function asText(value: unknown, max: number): string | null {
-  if (typeof value !== 'string') return null
-  const trimmed = value.trim()
-  if (!trimmed || trimmed.length > max) return null
-  return trimmed
-}
-
-/** Deliberately conservative: only used to decide whether Reply-To is usable. */
-function asEmail(value: string): string | null {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value) ? value : null
-}
-
-function clientIp(req: NextRequest): string {
-  const forwarded = req.headers.get('x-forwarded-for')
-  if (forwarded) return forwarded.split(',')[0].trim()
-  return req.headers.get('x-real-ip') ?? 'unknown'
-}
 
 export async function POST(req: NextRequest) {
   let body: Payload
@@ -104,6 +90,10 @@ export async function POST(req: NextRequest) {
     )
   }
 
+  // Cancellation notices also go to everyone in GYM_NOTICE_EMAIL.
+  const cancel = body.kind === 'cancel'
+  const recipients = cancel ? [...new Set([to, ...noticeEmails()])] : [to]
+
   const townLabel = recipientDoc?.name ?? town
   const replyTo = asEmail(contact)
 
@@ -119,9 +109,9 @@ export async function POST(req: NextRequest) {
     const resend = new Resend(apiKey)
     const { error } = await resend.emails.send({
       from: `Workout 24/7 website <${fromAddress}>`,
-      to: [to],
+      to: recipients,
       // Town first, so it's obvious at a glance which gym a message is about.
-      subject: `[${townLabel}] Message from ${name}`,
+      subject: `[${townLabel}] ${cancel ? 'MEMBERSHIP CANCELLATION' : 'Message'} from ${name}`,
       text: lines.join('\n'),
       // Lets the owner hit reply and reach the visitor directly, when the
       // visitor gave an email rather than a phone number.

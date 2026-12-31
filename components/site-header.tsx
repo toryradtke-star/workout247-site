@@ -114,7 +114,7 @@ export function SiteHeader({ locations, logoUrl = '/assets/logo.png' }: Props) {
     <header className="sticky top-0 z-50 border-b-[3px] border-ink bg-white">
       {/* ---------------- Desktop (761px and up) ---------------- */}
       <div className="hidden nav:block">
-        <div className="flex items-center gap-6 px-section-x py-3">
+        <div className="flex items-center gap-6 px-section-x py-3 max-[840px]:gap-3">
           <Link
             href="/"
             aria-label="Workout 24/7 home"
@@ -129,7 +129,7 @@ export function SiteHeader({ locations, logoUrl = '/assets/logo.png' }: Props) {
               className="block h-10 w-auto"
             />
           </Link>
-          <nav className="ml-auto flex items-center gap-[6px] font-sans text-[15px] font-semibold">
+          <nav className="ml-auto flex items-center gap-[6px] font-sans text-[15px] font-semibold max-[840px]:gap-[2px]">
             {locations.map((loc) => (
               <Link
                 key={loc.slug}
@@ -165,9 +165,9 @@ export function SiteHeader({ locations, logoUrl = '/assets/logo.png' }: Props) {
             </Link>
             <Link
               href="/join"
-              className="ml-2 border-2 border-ink px-[14px] py-[11px] font-bold text-ink no-underline hover:bg-orange-tint"
+              className="ml-2 whitespace-nowrap border-2 border-ink px-[14px] py-[11px] font-bold max-[840px]:ml-0 max-[840px]:px-[10px] text-ink no-underline hover:bg-orange-tint"
             >
-              Join online
+              Become a member
             </Link>
           </nav>
         </div>
@@ -271,14 +271,14 @@ export function SiteHeader({ locations, logoUrl = '/assets/logo.png' }: Props) {
             >
               Contact
             </Link>
-            {/* Join online sits above the call row and is deliberately the
+            {/* Become a member sits above the call row and is deliberately the
                 quieter of the two: on mobile, tapping to call is the
                 higher-intent action in two small towns. */}
             <Link
               href="/join"
               className="flex min-h-11 items-center justify-center border-t-2 border-ink px-4 py-[17px] text-[17px] font-bold text-ink no-underline"
             >
-              Join online
+              Become a member
             </Link>
             <a
               href={callHref}

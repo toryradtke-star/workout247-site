@@ -1,27 +1,42 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { money } from '@/lib/format'
-import type { SiteData } from '@/lib/types'
+import { JoinForm } from '@/components/join-form'
+import { type JoinData, todayCentral } from '@/lib/join'
+import { signupConfig } from '@/lib/stripe'
 import { sanityFetch } from '@/sanity/lib/fetch'
-import { SITE_QUERY } from '@/sanity/lib/queries'
+import { JOIN_QUERY } from '@/sanity/lib/queries'
 
 export const metadata: Metadata = {
-  title: 'Join | Workout 24/7',
+  title: 'Become a Member | Workout 24/7',
   description:
-    'Get a 24-hour keycard membership at Workout 24/7 in Wells or Osakis, Minnesota. Pick your town to see rates, or call to sign up.',
+    'Sign up online for a 24-hour keycard membership at Workout 24/7 in Wells or Osakis, Minnesota. Sign, pay, then pick up your key at the gym.',
   alternates: { canonical: '/join' },
 }
 
 /**
- * Every "Join online" button lands here. Signup links live on each plan
- * term in the town's data and show on the town's rate table once filled in,
- * so this page routes people there rather than duplicating it.
+ * Every "Become a member" button lands here. Links can fill in answers:
+ * /join?gym=wells&plan=single&term=12
  */
-export default async function JoinPage() {
-  const { locations } = await sanityFetch<SiteData>({
-    query: SITE_QUERY,
-    tags: ['location', 'membershipPlan', 'siteSettings'],
-  })
+export default async function JoinPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const [data, params] = await Promise.all([
+    sanityFetch<JoinData>({
+      query: JOIN_QUERY,
+      tags: ['location', 'membershipPlan', 'siteSettings'],
+    }),
+    searchParams,
+  ])
+  // Only values that exist in the plan data are passed on.
+  const plans = data.locations.flatMap((l) => l.plans)
+  const initial = {
+    gym: data.locations.find((l) => l.slug === params.gym)?.slug,
+    plan: plans.find((p) => p.tier === params.plan)?.tier,
+    term: plans.flatMap((p) => p.terms).find((t) => String(t.months) === params.term)?.months,
+  }
+
+  const config = signupConfig(data.locations.map((l) => l.slug))
 
   return (
     <main className="font-sans text-ink">
@@ -31,56 +46,38 @@ export default async function JoinPage() {
             Become a member<span className="text-orange">.</span>
           </h1>
           <p className="max-w-[48ch] text-lede leading-[1.5] text-ondark-100">
-            Pick the gym you&apos;ll use most to see every rate and fee, or
-            call and we&apos;ll get you a key.
+            {config
+              ? "Fill this out, sign and pay. Then we'll call you to set a time to pick up your key."
+              : "Online signup isn't open right now. Call your town's gym and we'll get you set up."}
           </p>
         </div>
       </section>
 
-      <section className="mx-auto flex max-w-site flex-col gap-[26px] px-section-x py-[clamp(36px,6vw,76px)]">
-        <div className="grid max-w-[860px] grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-3">
-          {locations.map((loc) => (
-            <Link
-              key={loc.slug}
-              href={`/${loc.slug}#rates`}
-              className="flex flex-col gap-[14px] border-[3px] border-ink p-[22px] text-ink no-underline hover:bg-offwhite"
-            >
-              <div className="font-display text-[clamp(26px,4vw,34px)] leading-none tracking-[-0.03em]">
-                {loc.name}
-              </div>
-              <div className="font-mono text-[13px] leading-[1.7] text-body-mid">
-                {loc.streetAddress}
-                <br />
-                {loc.cityStateZip}
-              </div>
-              <div className="mt-auto flex items-baseline gap-2">
-                <span className="font-display text-[clamp(36px,6vw,48px)] leading-[0.9] tracking-[-0.04em] text-orange-dark">
-                  {money(loc.singlePrice)}
-                </span>
-                <span className="text-[14px] font-semibold text-muted">
-                  /mo single
-                </span>
-              </div>
-              <div className="bg-orange px-4 py-[13px] text-center text-[15px] font-extrabold text-ink">
-                {loc.name} rates
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        <div className="font-mono text-[14px] leading-[1.7] text-body-soft">
-          Sign up by phone:{' '}
-          {locations.map((loc, i) => (
-            <span key={loc.slug}>
-              {i > 0 && ' · '}
-              <a
-                href={`tel:${loc.phoneTel}`}
-                className="whitespace-nowrap text-orange-dark no-underline hover:underline"
-              >
-                {loc.name} {loc.phoneDisplay}
-              </a>
-            </span>
-          ))}
+      <section className="mx-auto max-w-site px-section-x py-[clamp(36px,6vw,76px)]">
+        <div className="max-w-[640px]">
+          {config && (
+            <JoinForm
+              {...data}
+              today={todayCentral()}
+              noticeEmail={config.noticeEmail}
+              taxedGyms={data.locations.map((l) => l.slug).filter((s) => config.taxRate(s))}
+              initial={initial}
+            />
+          )}
+          <div className="mt-10 font-mono text-[14px] leading-[1.7] text-body-soft">
+            {config ? 'Rather sign up by phone?' : 'Sign up by phone:'}{' '}
+            {data.locations.map((loc, i) => (
+              <span key={loc.slug}>
+                {i > 0 && ' · '}
+                <a
+                  href={`tel:${loc.phoneTel}`}
+                  className="whitespace-nowrap text-orange-dark no-underline hover:underline"
+                >
+                  {loc.name} {loc.phoneDisplay}
+                </a>
+              </span>
+            ))}
+          </div>
         </div>
       </section>
     </main>

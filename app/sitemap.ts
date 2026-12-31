@@ -21,7 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ])
 
   return [
-    ...['', '/join', ...towns.map((t) => `/${t}`), '/about', '/contact'].map(
+    ...['', '/join', ...towns.map((t) => `/${t}`), '/about', '/contact', '/cancel'].map(
       (path) => ({ url: `${SITE_URL}${path}` }),
     ),
     ...(posts.length ? [{ url: `${SITE_URL}/blog` }] : []),

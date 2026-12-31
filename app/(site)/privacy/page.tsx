@@ -3,15 +3,15 @@ import type { Metadata } from 'next'
 export const metadata: Metadata = {
   title: 'Privacy | Workout 24/7',
   description:
-    'What workout247fitness.com collects, why, and who sees it: the contact form, the email list and a first-party cookie.',
+    'What workout247fitness.com collects, why, and who sees it: the contact and membership forms, the email list and a first-party cookie.',
   alternates: { canonical: '/privacy' },
 }
 
-const UPDATED = 'October 27, 2026'
+const UPDATED = 'December 30, 2026'
 
 /**
  * Plain facts about what the site does with data. Keep it in step with the
- * contact form (/api/contact), wm.js (webcraft-mail) and the email list.
+ * contact form (/api/contact), the membership form (/api/join), wm.js (webcraft-mail) and the email list.
  */
 export default function PrivacyPage() {
   return (
@@ -33,6 +33,16 @@ export default function PrivacyPage() {
           time, to stop spam floods and show what you agreed to.
         </p>
 
+        <h2 className="text-[24px] font-extrabold text-ink">The membership form</h2>
+        <p>
+          When you sign up, your answers and the agreement you signed, with the time and IP address
+          you signed from, are emailed to the gym and to you. Stripe, our payment company, keeps
+          the same details with your payment record. You type your card or bank details on
+          Stripe&rsquo;s page, and we never see the full numbers. Your name, phone, email, town and
+          the membership you picked are also saved in the customer list described above, even if you
+          stop before paying.
+        </p>
+
         <h2 className="text-[24px] font-extrabold text-ink">The email list</h2>
         <p>
           If you sign up for gym news, we keep your email address and the time, page and IP address
@@ -50,7 +60,7 @@ export default function PrivacyPage() {
         <h2 className="text-[24px] font-extrabold text-ink">Who sees it</h2>
         <p>
           The gym and Webcraft, who runs the site and the customer list. It is stored with Vercel,
-          Neon and Resend (our email service), never sold, and never shared with anyone else. Ask
+          Neon, Resend (our email service) and Stripe (payments), never sold, and never shared with anyone else. Ask
           at either gym and we&rsquo;ll delete what we have about you.
         </p>
       </section>

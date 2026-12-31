@@ -90,10 +90,16 @@ export function SiteFooter({
                 Privacy
               </Link>
               <Link
+                href="/cancel"
+                className="text-ondark-300 no-underline hover:text-white"
+              >
+                Cancel a membership
+              </Link>
+              <Link
                 href="/join"
                 className="font-bold text-orange no-underline hover:underline"
               >
-                Join online
+                Become a member
               </Link>
               <span className="font-mono text-[13px] text-ondark-300">
                 or call{' '}

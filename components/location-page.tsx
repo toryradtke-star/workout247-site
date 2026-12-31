@@ -208,17 +208,18 @@ export function LocationPage({ location, other, faq, settings }: LocationPageDat
                 </span>
               </div>
               <div className="leading-[1.6] text-muted">
-                Sign up online in a few minutes, or call and do it in person.
-                Either way you pick up your key at the gym.
+                Sales tax is added to these prices. Sign up and pay online in a
+                few minutes, or call and do it in
+                person. Either way you pick up your key at the gym.
               </div>
             </div>
 
             <div className="mt-[22px] flex flex-wrap gap-[10px]">
               <Link
-                href="/join"
+                href={`/join?gym=${location.slug}`}
                 className="focus-ring-ink bg-orange px-[22px] py-[15px] text-[16px] font-extrabold text-ink no-underline hover:bg-orange-hover"
               >
-                Sign up online
+                Become a member
               </Link>
               <a
                 href={`tel:${location.phoneTel}`}
@@ -282,7 +283,7 @@ export function LocationPage({ location, other, faq, settings }: LocationPageDat
                     </a>
                   ) : (
                     <Link
-                      href="/join"
+                      href={`/join?gym=${location.slug}&term=${term.months}`}
                       className="mt-1 bg-ink px-4 py-[13px] text-center text-[15px] font-extrabold text-white no-underline hover:bg-orange hover:text-ink"
                     >
                       Start a {term.months}-month membership

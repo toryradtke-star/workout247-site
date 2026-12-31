@@ -110,7 +110,7 @@ export default async function ContactPage() {
                 href="/join"
                 className="bg-orange px-[22px] py-[15px] text-[16px] font-extrabold text-ink no-underline hover:bg-orange-hover"
               >
-                Sign up online
+                Become a member
               </Link>
               {locations.map((loc) => (
                 <a

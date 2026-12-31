@@ -44,6 +44,26 @@ export const HOME_QUERY = defineQuery(/* groq */ `{
   }
 }`)
 
+/** Everything the /join form needs, and what /api/join checks answers against. */
+export const JOIN_QUERY = defineQuery(/* groq */ `{
+  "locations": *[_type == "location"] | order(displayOrder asc){
+    name,
+    "slug": slug.current,
+    streetAddress,
+    cityStateZip,
+    phoneDisplay,
+    phoneTel,
+    specialOffer,
+    "plans": *[_type == "membershipPlan" && location._ref == ^._id]{
+      tier,
+      label,
+      joiningFee,
+      terms[]{ _key, months, monthlyPrice }
+    }
+  },
+  "settings": *[_id == "siteSettings"][0]{ militaryDiscountPercent, replacementKeyFee }
+}`)
+
 export const LOCATION_SLUGS_QUERY = defineQuery(/* groq */ `
   *[_type == "location" && defined(slug.current)].slug.current
 `)

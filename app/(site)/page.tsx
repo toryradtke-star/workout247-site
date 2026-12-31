@@ -43,7 +43,7 @@ export default async function HomePage() {
                 href="/join"
                 className="border-2 border-white px-[22px] py-[14px] text-[17px] font-bold text-white no-underline hover:bg-white hover:text-ink"
               >
-                Join online
+                Become a member
               </Link>
             </div>
             <div className="font-mono text-[14px] leading-[1.7] text-ondark-400">
@@ -178,11 +178,11 @@ export default async function HomePage() {
           <li className="flex flex-col gap-[7px] border-t-4 border-ink pt-[14px]">
             <span className="font-mono text-[14px] font-semibold">Step 1</span>
             <span className="text-[19px] font-bold">
-              Sign up online or walk in
+              Sign up online or call
             </span>
             <span className="text-[16px] leading-[1.55] text-body-soft">
-              Do it from your phone in a few minutes, or call the town
-              you&apos;ll actually use and someone will meet you there.
+              Fill out the form, sign and pay from your phone, or call the
+              town you&apos;ll actually use and do it in person.
             </span>
           </li>
           <li className="flex flex-col gap-[7px] border-t-4 border-ink pt-[14px]">
@@ -209,7 +209,7 @@ export default async function HomePage() {
             href="/join"
             className="bg-orange px-6 py-4 text-[17px] font-extrabold text-ink no-underline hover:bg-orange-hover"
           >
-            Sign up online now
+            Become a member
           </Link>
           {locations.map((loc) => (
             <a
