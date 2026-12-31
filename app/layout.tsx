@@ -1,26 +1,30 @@
 import type { Metadata } from "next";
-import { Archivo, Archivo_Black, IBM_Plex_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-// Self-hosted at build time by next/font — no runtime request to Google.
-const archivo = Archivo({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+// The files are in the repo (latin subset, from Google Fonts) because fetching
+// them at build time failed on Vercel whenever the build cache was skipped.
+const archivo = localFont({
+  src: "./fonts/archivo.woff2",
+  weight: "400 800",
   variable: "--font-archivo",
   display: "swap",
 });
 
-const archivoBlack = Archivo_Black({
-  subsets: ["latin"],
+const archivoBlack = localFont({
+  src: "./fonts/archivo-black.woff2",
   weight: "400",
   variable: "--font-archivo-black",
   display: "swap",
 });
 
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const plexMono = localFont({
+  src: [
+    { path: "./fonts/ibm-plex-mono-400.woff2", weight: "400" },
+    { path: "./fonts/ibm-plex-mono-500.woff2", weight: "500" },
+    { path: "./fonts/ibm-plex-mono-600.woff2", weight: "600" },
+  ],
   variable: "--font-plex-mono",
   display: "swap",
 });
