@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
     return fail('The agreement was updated. Reload the page and sign again.', 409)
   }
 
-  const { allowed, configured } = await checkRateLimit(clientIp(req))
+  const { allowed, configured } = await checkRateLimit('join', clientIp(req))
   if (!allowed) return fail("That's a few tries in a short time.", 429)
   if (!configured) {
     console.warn('[join] Upstash is not configured — not rate limited.')

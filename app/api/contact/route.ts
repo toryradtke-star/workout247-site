@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const { allowed, configured } = await checkRateLimit(clientIp(req))
+  const { allowed, configured } = await checkRateLimit('contact', clientIp(req))
   if (!allowed) {
     return NextResponse.json(
       { error: "That's a few messages in a short time." },
